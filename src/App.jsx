@@ -558,14 +558,28 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleSubmit = () => {
-    if (!form.name || !form.email || !form.company) return;
-    const body = `Name: ${form.name}%0ACompany: ${form.company}%0AEmail: ${form.email}%0ARevenue: ${form.revenue}%0AService Interest: ${form.service}%0A%0ABiggest Ops Challenge:%0A${form.message}`;
-    window.location.href = `mailto:optiodelivers@gmail.com?subject=Fractional COO Inquiry — ${form.company}&body=${body}`;
+ const handleSubmit = async () => {
+  if (!form.name || !form.email || !form.company) return;
+  try {
+    await fetch("https://formspree.io/f/mnjwrrka", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: form.name,
+        company: form.company,
+        email: form.email,
+        revenue: form.revenue,
+        service: form.service,
+        message: form.message,
+      }),
+    });
     setToast(true);
     setForm({ name: "", company: "", email: "", revenue: "", service: "", message: "" });
     setTimeout(() => setToast(false), 4000);
-  };
+  } catch (err) {
+    alert("Something went wrong. Please email optiodelivers@gmail.com directly.");
+  }
+};
 
   return (
     <>
